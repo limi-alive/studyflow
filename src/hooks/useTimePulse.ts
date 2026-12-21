@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { jalaliLeaderboardBoundsAt } from '../utils/leaderboardPeriod';
 
 /**
  * Refreshes time-dependent monthly components near the rollover. Timers may be
@@ -14,9 +15,11 @@ export function useTimePulse() {
     const schedule = () => {
       if (!alive) return;
       const now = new Date();
-      const nextMonthMs = Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1);
+      const iranMonthMs = Date.parse(jalaliLeaderboardBoundsAt(now).end);
+      const localMonthMs = new Date(now.getFullYear(), now.getMonth() + 1, 1).getTime();
+      const nextMonthMs = Math.min(iranMonthMs, localMonthMs);
       const remaining = Math.max(0, nextMonthMs - now.getTime());
-      // A short check aligns with the exact monthly UTC boundary without
+      // A short check aligns with the Tehran or local accounting boundary without
       // risking the browser's 32-bit timeout cap for next month's date.
       const delay = remaining <= 30_000 ? remaining + 15 : 30_000;
       timer = window.setTimeout(() => {
@@ -24,8 +27,12 @@ export function useTimePulse() {
         schedule();
       }, Math.max(100, delay));
     };
-    const resume = () => tick();
-    const visibility = () => { if (document.visibilityState === 'visible') tick(); };
+    const resume = () => {
+      tick();
+      if (timer !== null) window.clearTimeout(timer);
+      schedule();
+    };
+    const visibility = () => { if (document.visibilityState === 'visible') resume(); };
     schedule();
     window.addEventListener('focus', resume);
     window.addEventListener('pageshow', resume);

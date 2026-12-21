@@ -1,5 +1,5 @@
 import { useUiText, setUiLanguage, useUiLanguage } from '../lib/uiLanguage';
-import { Trophy as TrophyIcon, BarChart3, BookOpen, CalendarDays, Clock3, Home, Settings, UserRound, History, Plus, Search, TrendingUp, ChevronDown, Command, Sparkles, LogIn, LogOut, ShieldCheck, BrainCircuit } from 'lucide-react';
+import { Trophy as TrophyIcon, BarChart3, BookOpen, CalendarDays, Clock3, Home, Settings, UserRound, History, Plus, Search, TrendingUp, ChevronDown, Command, Sparkles, LogIn, LogOut, ShieldCheck, BrainCircuit, Gamepad2 } from 'lucide-react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { SyncBadge } from './SyncBadge';
@@ -44,6 +44,7 @@ export function AppShell() {
     ['/', Home, fa ? 'خانه' : 'Dashboard'], ['/studyos', BrainCircuit, fa ? 'اتاق فرمان' : 'StudyOS'], ['/timer', Clock3, fa ? 'تایمر' : 'Focus'], ['/planner', CalendarDays, fa ? 'برنامه' : 'Planner'], ['/stats', BarChart3, fa ? 'آمار' : 'Analytics']
   ] as const;
   const secondaryNav = [
+    ['/world', Gamepad2, fa ? 'دنیای من' : 'My world'],
     ['/coach', Sparkles, fa ? 'مربی مطالعه' : 'Study Coach'],
     ['/subjects', BookOpen, fa ? 'درس‌ها' : 'Subjects'],
     ['/history', History, fa ? 'سابقه' : 'History'],
@@ -54,9 +55,9 @@ export function AppShell() {
   const routePath = resolvedRoutePath(location.pathname);
   const routeKey = routePath === '/' ? 'dashboard' : routePath.slice(1).split('/')[0] || 'dashboard';
   const routeLabel: Record<string, string> = fa ? {
-    dashboard: 'خانه', coach:'مربی مطالعه', studyos:'اتاق فرمان', progress:'پیشرفت', timer: 'تمرکز', planner: 'برنامه', stats: 'آمار', profile: 'پروفایل', settings: 'تنظیمات', subjects: 'درس‌ها', history: 'سابقه', search: 'جستجو', admin: 'مدیریت'
+    dashboard: 'خانه', world:'دنیای من', coach:'مربی مطالعه', studyos:'اتاق فرمان', progress:'پیشرفت', timer: 'تمرکز', planner: 'برنامه', stats: 'آمار', profile: 'پروفایل', settings: 'تنظیمات', subjects: 'درس‌ها', history: 'سابقه', search: 'جستجو', admin: 'مدیریت'
   } : {
-    dashboard: 'Dashboard', coach:'Study Coach', studyos:'StudyOS', progress:'Progress', timer: 'Focus', planner: 'Planner', stats: 'Analytics', profile: 'Profile', settings: 'Settings', subjects: 'Subjects', history: 'History', search: 'Search', admin: 'Admin'
+    dashboard: 'Dashboard', world:'My world', coach:'Study Coach', studyos:'StudyOS', progress:'Progress', timer: 'Focus', planner: 'Planner', stats: 'Analytics', profile: 'Profile', settings: 'Settings', subjects: 'Subjects', history: 'History', search: 'Search', admin: 'Admin'
   };
 
   useEffect(() => {
@@ -86,7 +87,7 @@ export function AppShell() {
   const accountLabel = identity.username || identity.displayName || identity.email || (fa ? 'حساب کاربری' : 'Account');
   const accountSub = identity.signedIn ? (identity.email ?? (fa ? 'حساب ابری' : 'Cloud account')) : (fa ? 'ورود یا ساخت حساب' : 'Sign in or create account');
   const openAuth = () => window.dispatchEvent(new Event('studyflow:open-auth'));
-  const rewardCalendar = settings?.calendarType ?? 'gregorian';
+  const rewardCalendar = settings?.calendarType ?? 'jalali';
   const inMore = secondaryNav.some(([to]) => routePath === to);
   useEffect(() => { if (inMore) setMoreOpen(true); }, [inMore]);
 
@@ -129,6 +130,7 @@ export function AppShell() {
         {routeKey !== 'timer' && <button type="button" aria-label={uiText("Quick actions")} onClick={() => setQuick(true)}><Plus size={18}/></button>}
         <button type="button" aria-label={identity.signedIn ? (fa ? 'نمایش پروفایل' : 'Open profile') : (fa ? 'ورود' : 'Sign in')} onClick={() => identity.signedIn ? navigate('/profile') : openAuth()}>{identity.signedIn ? <UserRound size={18}/> : <LogIn size={18}/>}</button>
         <button type="button" aria-label={uiText("Open settings")} onClick={() => navigate('/settings')}><Settings size={18}/></button>
+        {routeKey !== 'world' && routeKey !== 'timer' && <button type="button" aria-label={fa?'دنیای من':'My world'} onClick={() => navigate('/world')}><Gamepad2 size={18}/></button>}
       </div>
     </header>
 
@@ -139,10 +141,10 @@ export function AppShell() {
       </motion.div></AnimatePresence>
     </main>
 
-    {routeKey !== 'timer' && routeKey !== 'stats' && <button className="fab" onClick={() => setQuick(true)} aria-label={fa ? 'افزودن سریع' : 'Quick add'}><Plus size={22}/></button>}
+    {routeKey !== 'timer' && routeKey !== 'stats' && routeKey !== 'world' && <button className="fab" onClick={() => setQuick(true)} aria-label={fa ? 'افزودن سریع' : 'Quick add'}><Plus size={22}/></button>}
     <nav className="bottom-nav" aria-label={uiText("Main navigation")}>{mobile.map(([to, Icon, label]) => <NavLink key={to} to={to} end={to === '/'}><span className="nav-icon"><Icon size={21}/></span><small>{label}</small></NavLink>)}</nav>
 
-    {quick && <div className="modal-backdrop" onClick={() => setQuick(false)}><div className="modal quick-modal" onClick={event => event.stopPropagation()}><div className="modal-grabber"/><div className="eyebrow">{fa ? 'دسترسی سریع' : 'Quick actions'}</div><h2>{fa ? 'بعدی چیه؟' : 'What’s next?'}</h2><p className="subtle">{fa ? 'بدون گشتن بین صفحه‌ها، سریع شروع کن.' : 'Start fast without digging through menus.'}</p><div className="quick-grid"><button className="quick-action primary" onClick={() => go('/timer')}><Clock3/><span><strong>{fa ? 'شروع مطالعه' : 'Start focus'}</strong><small>{fa ? 'تایمر را باز کن' : 'Open the timer'}</small></span></button><button className="quick-action" onClick={() => go('/planner')}><CalendarDays/><span><strong>{fa ? 'افزودن کار' : 'Add task'}</strong><small>{fa ? 'برای امروز برنامه بریز' : 'Plan your day'}</small></span></button><button className="quick-action" onClick={() => go('/subjects')}><BookOpen/><span><strong>{fa ? 'افزودن درس' : 'Add subject'}</strong><small>{fa ? 'ساختار مطالعه' : 'Organize study'}</small></span></button><button className="quick-action" onClick={() => go('/coach')}><Sparkles/><span><strong>{fa?'مربی مطالعه':'Study Coach'}</strong><small>{fa?'راهنمای رایگان و خصوصی':'Free private guidance'}</small></span></button><button className="quick-action" onClick={() => go('/studyos')}><BrainCircuit/><span><strong>{fa ? 'اتاق فرمان' : 'StudyOS'}</strong><small>{fa ? 'برنامه هوشمند امروز' : 'Smart daily plan'}</small></span></button><button className="quick-action" onClick={() => go('/progress')}><TrendingUp/><span><strong>{fa?'پیشرفت':'Progress'}</strong><small>{fa?'گزارش‌ها و چالش‌ها':'Recaps and challenges'}</small></span></button><button className="quick-action" onClick={() => go('/history')}><History/><span><strong>{fa?'سابقه':'History'}</strong><small>{fa?'جلسه‌های قبلی':'Past sessions'}</small></span></button><button className="quick-action" onClick={() => go('/search')}><Search/><span><strong>{fa?'جستجو':'Search'}</strong><small>{fa?'در همه بخش‌ها':'Across your study space'}</small></span></button></div></div></div>}
+    {quick && <div className="modal-backdrop" onClick={() => setQuick(false)}><div className="modal quick-modal" onClick={event => event.stopPropagation()}><div className="modal-grabber"/><div className="eyebrow">{fa ? 'دسترسی سریع' : 'Quick actions'}</div><h2>{fa ? 'بعدی چیه؟' : 'What’s next?'}</h2><p className="subtle">{fa ? 'بدون گشتن بین صفحه‌ها، سریع شروع کن.' : 'Start fast without digging through menus.'}</p><div className="quick-grid"><button className="quick-action primary" onClick={() => go('/timer')}><Clock3/><span><strong>{fa ? 'شروع مطالعه' : 'Start focus'}</strong><small>{fa ? 'تایمر را باز کن' : 'Open the timer'}</small></span></button><button className="quick-action" onClick={() => go('/planner')}><CalendarDays/><span><strong>{fa ? 'افزودن کار' : 'Add task'}</strong><small>{fa ? 'برای امروز برنامه بریز' : 'Plan your day'}</small></span></button><button className="quick-action" onClick={() => go('/subjects')}><BookOpen/><span><strong>{fa ? 'افزودن درس' : 'Add subject'}</strong><small>{fa ? 'ساختار مطالعه' : 'Organize study'}</small></span></button><button className="quick-action" onClick={() => go('/world')}><Gamepad2/><span><strong>{fa?'دنیای من':'My world'}</strong><small>{fa?'جزیره پیکسلی تو':'Your pixel island'}</small></span></button><button className="quick-action" onClick={() => go('/coach')}><Sparkles/><span><strong>{fa?'مربی مطالعه':'Study Coach'}</strong><small>{fa?'راهنمای رایگان و خصوصی':'Free private guidance'}</small></span></button><button className="quick-action" onClick={() => go('/studyos')}><BrainCircuit/><span><strong>{fa ? 'اتاق فرمان' : 'StudyOS'}</strong><small>{fa ? 'برنامه هوشمند امروز' : 'Smart daily plan'}</small></span></button><button className="quick-action" onClick={() => go('/progress')}><TrendingUp/><span><strong>{fa?'پیشرفت':'Progress'}</strong><small>{fa?'گزارش‌ها و چالش‌ها':'Recaps and challenges'}</small></span></button><button className="quick-action" onClick={() => go('/history')}><History/><span><strong>{fa?'سابقه':'History'}</strong><small>{fa?'جلسه‌های قبلی':'Past sessions'}</small></span></button><button className="quick-action" onClick={() => go('/search')}><Search/><span><strong>{fa?'جستجو':'Search'}</strong><small>{fa?'در همه بخش‌ها':'Across your study space'}</small></span></button></div></div></div>}
     <BackgroundSyncNotice userId={userId} enabled={identity.signedIn}/>
     <StudyCoachChatWidget/>
     <AuthGate/>

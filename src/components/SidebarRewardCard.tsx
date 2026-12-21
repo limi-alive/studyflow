@@ -28,6 +28,7 @@ export function SidebarRewardCard({ userId, calendarType, onOpenDetails }: Props
       <span className="sidebar-reward-label">{uiText("Monthly reward")}</span>
       <ArrowUpRight size={14}/>
     </span>
+    <span style={{fontSize:"0.68rem",opacity:0.8,display:"block"}}>{reward.monthLabel}</span>
     <span className="sidebar-reward-value"><Banknote size={16}/><strong>{compactToman(reward.earnedToman)}</strong><small> {uiText("Toman earned")}</small></span>
     <span className="sidebar-reward-progress" aria-hidden="true"><i style={{ width: `${percent}%` }}/></span>
     <span className="sidebar-reward-meta">
