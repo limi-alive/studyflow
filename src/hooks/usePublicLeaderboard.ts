@@ -86,7 +86,11 @@ export function usePublicLeaderboard() {
     void refresh();
     const update = () => { if (document.visibilityState === 'visible') void refresh(); };
     const onSync = () => { void refresh(); };
-    const onQueue = () => { window.setTimeout(() => void refresh(), 250); };
+    let queuedTimer: number | undefined;
+    const onQueue = () => {
+      if (queuedTimer !== undefined) window.clearTimeout(queuedTimer);
+      queuedTimer = window.setTimeout(() => { queuedTimer = undefined; void refresh(); }, 250);
+    };
     window.addEventListener('studyflow:sync-complete', onSync);
     window.addEventListener('studyflow:league-refresh-queued', onQueue);
     window.addEventListener('focus', update);
@@ -104,10 +108,12 @@ export function usePublicLeaderboard() {
       window.removeEventListener('pageshow', update);
       document.removeEventListener('visibilitychange', update);
       window.clearInterval(interval);
+      if (queuedTimer !== undefined) window.clearTimeout(queuedTimer);
     };
   }, [refresh]);
 
-  const currentRows = result.monthKey === range.monthKey && result.userId === currentUserId ? result.rows : [];
+  const currentResult = isSignedIn && result.monthKey === range.monthKey && result.userId === currentUserId;
+  const currentRows = currentResult ? result.rows : [];
   return {
     rows: currentRows,
     loading,
@@ -118,6 +124,6 @@ export function usePublicLeaderboard() {
     periodStartAt: range.start,
     nextResetAt: range.nextResetAt,
     remainingMs: range.remainingMs,
-    lastUpdatedAt
+    lastUpdatedAt: currentResult ? lastUpdatedAt : null
   };
 }
